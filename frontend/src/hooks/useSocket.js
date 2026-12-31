@@ -8,7 +8,8 @@ const useSocket = () => {
 
 	useEffect(() => {
 		if (!authUser?._id) return;
-		const connection = io("http://localhost:5000", {
+		const socketUrl = process.env.NODE_ENV === "production" ? undefined : "http://localhost:5000";
+		const connection = io(socketUrl, {
 			query: { userId: authUser._id },
 			withCredentials: true,
 		});

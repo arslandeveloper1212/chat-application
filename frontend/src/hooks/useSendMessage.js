@@ -1,6 +1,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import useConversation from "../zustand/useConversation";
+import { apiUrl } from "../config/api";
 
 const useSendMessage = () => {
 	const [loading, setLoading] = useState(false);
@@ -10,7 +11,7 @@ const useSendMessage = () => {
 		if (!message.trim() || !selectedConversation?._id) return;
 		setLoading(true);
 		try {
-			const res = await fetch(`http://localhost:5000/api/messages/send/${selectedConversation._id}`, {
+			const res = await fetch(apiUrl(`/api/messages/send/${selectedConversation._id}`), {
 				method: "POST",
 				credentials: "include",
 				headers: { "Content-Type": "application/json" },
