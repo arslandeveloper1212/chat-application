@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { LiveKitRoom, VideoConference, RoomAudioRenderer } from "@livekit/components-react";
+import {
+	LiveKitRoom,
+	RoomAudioRenderer,
+	GridLayout,
+	ParticipantTile,
+	ControlBar,
+	useTracks,
+	useTrackRefContext,
+	useParticipantInfo,
+} from "@livekit/components-react";
+import { Track } from "livekit-client";
 import "@livekit/components-styles/themes/default";
 import "@livekit/components-styles/components";
 import "@livekit/components-styles/prefabs";
@@ -11,6 +21,7 @@ const CallRoom = () => {
 	const navigate = useNavigate();
 	const [token, setToken] = useState("");
 	const [error, setError] = useState("");
+	const [mediaError, setMediaError] = useState("");
 
 	useEffect(() => {
 		const createToken = async () => {
@@ -40,6 +51,7 @@ const CallRoom = () => {
 				<button onClick={() => navigate("/")} className="pointer-events-auto glass-panel px-3 py-2 rounded-xl text-white flex items-center gap-2"><FiArrowLeft/> Back to chat</button>
 				<div className="glass-panel px-3 py-2 rounded-xl text-xs text-slate-300 flex items-center gap-2"><FiShield className="text-emerald-400"/> Secure LiveKit room</div>
 			</div>
+			{mediaError && <div className="absolute z-50 top-20 left-1/2 -translate-x-1/2 glass-panel px-4 py-2 rounded-xl text-sm text-amber-300">{mediaError}</div>}
 			<LiveKitRoom
 				video
 				audio
@@ -49,11 +61,49 @@ const CallRoom = () => {
 				data-lk-theme="default"
 				className="livekit-call-container"
 				style={{ height: "100%" }}
+				onMediaDeviceFailure={(failure) => setMediaError(failure?.message || "Camera or microphone unavailable. Check browser permissions.")}
 				onDisconnected={() => navigate("/")}
 			>
-				<VideoConference />
+				<CustomVideoConference />
 				<RoomAudioRenderer />
 			</LiveKitRoom>
+		</div>
+	);
+};
+
+const CustomVideoConference = () => {
+	const trackRefs = useTracks(
+		[{ source: Track.Source.Camera, withPlaceholder: true }, Track.Source.ScreenShare],
+		{ onlySubscribed: false }
+	);
+	return (
+		<div className="custom-video-conference">
+			<GridLayout tracks={trackRefs}>
+				<ProfileParticipantTile />
+			</GridLayout>
+			<ControlBar variation="verbose" />
+		</div>
+	);
+};
+
+const ProfileParticipantTile = () => {
+	const trackRef = useTrackRefContext();
+	const { metadata } = useParticipantInfo({ participant: trackRef.participant });
+	let profilePic = "";
+	try {
+		profilePic = JSON.parse(metadata || "{}").profilePic || "";
+	} catch {
+		profilePic = "";
+	}
+	const isCamera = trackRef.source === Track.Source.Camera;
+	return (
+		<div className="custom-participant-tile">
+			<ParticipantTile trackRef={trackRef} />
+			{isCamera && profilePic && (
+				<div className="profile-fallback">
+					<img src={profilePic} alt="Participant profile" />
+				</div>
+			)}
 		</div>
 	);
 };

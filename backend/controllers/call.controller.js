@@ -14,6 +14,7 @@ export const createCallToken = async (req, res) => {
 		const token = new AccessToken(apiKey, apiSecret, {
 			identity: req.user._id.toString(),
 			name: req.user.fullName,
+			metadata: JSON.stringify({ profilePic: req.user.profilePic || "" }),
 		});
 		token.addGrant({
 			roomJoin: true,
