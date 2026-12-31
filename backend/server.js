@@ -14,7 +14,7 @@ const app = express();
 
 dotenv.config();
 
-const port = process.env.PORT 
+const port = process.env.PORT || 5000; 
 
 const isChatBackendRunning = async () => {
 	try {
@@ -75,6 +75,6 @@ httpServer.on("error", (error) => {
 	throw error;
 });
 
-httpServer.listen(port, () => {
+httpServer.listen(port, "0.0.0.0", () => {
 	console.log(`Server Running on port ${port}`);
 });
