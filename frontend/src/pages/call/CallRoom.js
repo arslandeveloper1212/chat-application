@@ -15,6 +15,8 @@ import "@livekit/components-styles/themes/default";
 import "@livekit/components-styles/components";
 import "@livekit/components-styles/prefabs";
 import { FiArrowLeft, FiShield } from "react-icons/fi";
+import useSocket from "../../hooks/useSocket";
+import toast from "react-hot-toast";
 
 const CallRoom = () => {
 	const { roomName } = useParams();
@@ -22,6 +24,7 @@ const CallRoom = () => {
 	const [token, setToken] = useState("");
 	const [error, setError] = useState("");
 	const [mediaError, setMediaError] = useState("");
+	const socket = useSocket();
 
 	useEffect(() => {
 		const createToken = async () => {
@@ -41,6 +44,23 @@ const CallRoom = () => {
 		};
 		createToken();
 	}, [roomName]);
+
+	useEffect(() => {
+		if (!socket) return;
+		const handleDeclined = ({ receiverName }) => {
+			toast.error(`${receiverName || "User"} declined the call`);
+			navigate("/");
+		};
+		const handleOffline = () => {
+			toast("User is offline. They can join later.", { icon: "📞" });
+		};
+		socket.on("call:declined", handleDeclined);
+		socket.on("call:offline", handleOffline);
+		return () => {
+			socket.off("call:declined", handleDeclined);
+			socket.off("call:offline", handleOffline);
+		};
+	}, [socket, navigate]);
 
 	if (error) return <div className="min-h-screen flex items-center justify-center p-5"><div className="glass-panel p-8 rounded-3xl text-center max-w-md"><p className="text-red-400 font-semibold mb-3">Unable to join call</p><p className="text-slate-300 mb-5">{error}</p><button className="primary-button px-5 py-2 rounded-xl" onClick={() => navigate("/")}>Back to chat</button></div></div>;
 	if (!token) return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><span className="loading loading-spinner loading-lg text-sky-400"></span><p className="text-white mt-4 font-semibold">Preparing secure call...</p><p className="text-slate-500 text-sm mt-1">Connecting to LiveKit</p></div></div>;

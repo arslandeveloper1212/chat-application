@@ -6,10 +6,20 @@ import { FiVideo, FiShield } from "react-icons/fi";
 import useConversation from "../../zustand/useConversation";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../../context/AuthContext";
+import useSocket from "../../hooks/useSocket";
+import toast from "react-hot-toast";
+import { useEffect } from "react";
 const MessageContainer = () => {
 	const selectedConversation = useConversation((s) => s.selectedConversation);
 	const navigate = useNavigate();
 	const { authUser } = useAuthContext();
+	const socket = useSocket();
+	useEffect(() => {
+		if (!socket) return;
+		const handleOffline = () => toast("User is offline. They can join later.", { icon: "📞" });
+		socket.on("call:offline", handleOffline);
+		return () => socket.off("call:offline", handleOffline);
+	}, [socket]);
 	const noChatSelected = !selectedConversation;
 	return (
 
@@ -20,6 +30,12 @@ const MessageContainer = () => {
 						<div><p className='text-xs text-sky-400 font-semibold uppercase tracking-wider'>Conversation</p><p className='text-white font-bold'>{selectedConversation.fullName}</p></div>
 						<button onClick={() => {
 							const roomName = `dm-${[authUser._id, selectedConversation._id].sort().join("-")}`;
+							socket?.emit("call:invite", {
+								receiverId: selectedConversation._id,
+								roomName,
+								callerName: authUser.fullName,
+								callerPic: authUser.profilePic,
+							});
 							navigate(`/call/${roomName}`);
 						}} className="primary-button px-4 py-2 rounded-xl flex items-center gap-2"><FiVideo /> Video call</button>
 					</div>
