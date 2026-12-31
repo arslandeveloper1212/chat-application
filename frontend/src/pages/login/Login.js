@@ -1,0 +1,54 @@
+import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
+import useLogin from '../../hooks/useLogin';
+import { FiMessageSquare } from 'react-icons/fi';
+
+const Login = () => {
+    const [username , setUsername]= useState("");
+    const [password, setPassword]= useState("");
+
+    const {loading, login} = useLogin();
+
+    const handleSubmits = async (e)=>{
+        e.preventDefault();
+        console.log(username,password)
+        await login (username,password);
+    }
+
+    return (
+        <div className='min-h-screen flex items-center justify-center p-5'>
+            <div className='glass-panel w-full max-w-md rounded-3xl p-7 sm:p-9'>
+            <div className='brand-mark w-14 h-14 rounded-2xl flex items-center justify-center text-white mb-5'><FiMessageSquare className="text-2xl"/></div>
+            <h1 className='text-3xl font-bold text-white'>Welcome back</h1>
+            <p className='text-sm text-slate-400 mt-2 mb-7'>Sign in to continue to Nexus Chat.</p>
+                <form onSubmit={handleSubmits}>
+                    <div >
+                        <label className='block text-sm text-slate-300 mb-2'>
+                            <span>Username</span>
+                        </label>
+                        <input type="text" value={username} placeholder="Enter username" className="surface-input w-full h-12 rounded-xl px-4"
+                        onChange={(e)=>setUsername(e.target.value)} />
+                    </div>
+                    <div >
+                        <label className='block text-sm text-slate-300 mb-2 mt-4'>
+                            <span>Password</span>
+                        </label>
+                        <input type="password" placeholder="Enter password" className="surface-input w-full h-12 rounded-xl px-4"
+                        value={password}
+                        onChange={(e)=>setPassword(e.target.value)}
+                        />
+                    </div>
+                    <div className='mt-3' >
+                        <Link to='/signup' className='text-sky-400 py-3 hover:text-sky-300'>Create a new account</Link>
+                    </div>
+
+                    <button className='primary-button w-full rounded-xl py-3 mb-6 mt-3' disabled={loading}>
+                    {loading ? <span className='loading loading-spinner'></span> : "Login"}
+                 </button>
+                </form>
+            </div>
+        </div>
+    )
+}
+
+export default Login

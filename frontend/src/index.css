@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+body {
+	margin: 0;
+	min-width: 320px;
+	background:
+		radial-gradient(circle at 15% 15%, rgba(37, 99, 235, .18), transparent 28%),
+		radial-gradient(circle at 85% 85%, rgba(14, 165, 233, .12), transparent 30%),
+		#07101f;
+	color: #e5edf7;
+	font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.app-shell { min-height: 100vh; width: 100%; }
+.glass-panel {
+	background: rgba(15, 23, 42, .82);
+	border: 1px solid rgba(148, 163, 184, .16);
+	box-shadow: 0 24px 70px rgba(0, 0, 0, .38);
+	backdrop-filter: blur(24px);
+}
+.brand-mark {
+	background: linear-gradient(135deg, #38bdf8, #2563eb);
+	box-shadow: 0 8px 24px rgba(37, 99, 235, .35);
+}
+.surface-input {
+	background: rgba(15, 23, 42, .72);
+	border: 1px solid rgba(148, 163, 184, .22);
+	color: #f8fafc;
+	outline: none;
+	transition: border-color .2s, box-shadow .2s;
+}
+.surface-input:focus {
+	border-color: #38bdf8;
+	box-shadow: 0 0 0 3px rgba(56, 189, 248, .12);
+}
+.surface-input::placeholder { color: #64748b; }
+.primary-button {
+	background: linear-gradient(135deg, #38bdf8, #2563eb);
+	color: white;
+	font-weight: 700;
+	box-shadow: 0 10px 26px rgba(37, 99, 235, .28);
+	transition: transform .2s, filter .2s;
+}
+.primary-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.primary-button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 12px;
+	color: #94a3b8;
+	transition: background .2s, color .2s;
+}
+.icon-button:hover { background: rgba(51, 65, 85, .7); color: #f8fafc; }
+
+.call-room .lk-room-container {
+	height: 100%;
+	width: 100%;
+	background:
+		radial-gradient(circle at 50% 15%, rgba(37, 99, 235, .14), transparent 35%),
+		#050914;
+}
+.call-room .lk-video-conference,
+.call-room .lk-video-conference-inner,
+.call-room .lk-grid-layout-wrapper {
+	height: 100%;
+}
+.call-room .lk-grid-layout-wrapper {
+	min-height: 0;
+}
+.call-room .lk-grid-layout {
+	--lk-grid-gap: 14px;
+	padding: 74px 14px 14px;
+}
+.call-room .lk-participant-tile {
+	border: 1px solid rgba(148, 163, 184, .18);
+	border-radius: 18px;
+	background: #0f172a;
+	box-shadow: 0 14px 38px rgba(0, 0, 0, .35);
+}
+.call-room .lk-participant-metadata {
+	right: 10px;
+	bottom: 10px;
+	left: 10px;
+}
+.call-room .lk-participant-metadata-item {
+	border-radius: 8px;
+	background: rgba(2, 6, 23, .72);
+	backdrop-filter: blur(10px);
+}
+.call-room .lk-control-bar {
+	min-height: 78px;
+	padding: 12px 16px;
+	background: rgba(2, 6, 23, .92);
+	border-top: 1px solid rgba(148, 163, 184, .16);
+	backdrop-filter: blur(18px);
+}
+.call-room .lk-control-bar button {
+	font-size: 0;
+}
+.call-room .lk-control-bar button svg {
+	width: 22px;
+	height: 22px;
+}
+.call-room .lk-control-bar .lk-button[data-lk-source="microphone"]::after,
+.call-room .lk-control-bar .lk-button[data-lk-source="camera"]::after,
+.call-room .lk-control-bar .lk-button[data-lk-source="screen_share"]::after,
+.call-room .lk-control-bar .lk-chat-toggle::after,
+.call-room .lk-control-bar .lk-disconnect-button::after {
+	font-size: 10px;
+	line-height: 1;
+	margin-left: 6px;
+	white-space: nowrap;
+}
+.call-room .lk-control-bar .lk-button[data-lk-source="microphone"]::after { content: "Mic"; }
+.call-room .lk-control-bar .lk-button[data-lk-source="camera"]::after { content: "Camera"; }
+.call-room .lk-control-bar .lk-button[data-lk-source="screen_share"]::after { content: "Share"; }
+.call-room .lk-control-bar .lk-chat-toggle::after { content: "Chat"; }
+.call-room .lk-control-bar .lk-disconnect-button::after { content: "Leave"; }
+.call-room .lk-button,
+.call-room .lk-chat-toggle,
+.call-room .lk-disconnect-button {
+	min-width: 44px;
+	min-height: 44px;
+	border-radius: 12px;
+}
+.call-room .lk-disconnect-button {
+	color: #fecaca;
+	border-color: rgba(248, 113, 113, .55);
+}
+.call-room .lk-control-bar .lk-button[data-lk-enabled="true"] {
+	background: #2563eb;
+	color: white;
+}
+.call-room .lk-control-bar .lk-button[data-lk-enabled="false"] {
+	background: #1e293b;
+	color: #cbd5e1;
+}
+.call-room .lk-settings-menu-modal {
+	border: 1px solid rgba(148, 163, 184, .18);
+	border-radius: 18px;
+	box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+}
+@media (max-width: 700px) {
+	.call-room .lk-grid-layout {
+		--lk-grid-gap: 8px;
+		padding: 70px 8px 8px;
+	}
+	.call-room .lk-participant-tile {
+		border-radius: 12px;
+	}
+	.call-room .lk-control-bar {
+		gap: 5px;
+		padding: 10px 6px;
+	}
+	.call-room .lk-button,
+	.call-room .lk-chat-toggle,
+	.call-room .lk-disconnect-button {
+		min-width: 40px;
+		min-height: 40px;
+		padding: 8px;
+	}
+}
+
+/* dark mode looking scrollbar */
+::-webkit-scrollbar {
+	width: 8px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: #475569;
+	border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: #64748b;
+}
+
