@@ -66,7 +66,7 @@ export const initSocket = (httpServer) => {
 	return io;
 };
 
-export const getReceiverSocketId = (receiverId) =>
-	userSocketMap.get(receiverId.toString())?.values().next().value;
+export const getReceiverSocketIds = (receiverId) =>
+	[...(userSocketMap.get(receiverId.toString()) || [])];
 
 export const getIO = () => io;
