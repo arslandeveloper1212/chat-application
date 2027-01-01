@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import useSocket from "./useSocket";
+import { apiUrl } from "../config/api";
 
 const useGetConversations = () => {
 	const [loading, setLoading] = useState(false);
@@ -12,7 +13,7 @@ const useGetConversations = () => {
 		const getConversations = async () => {
 			setLoading(true);
 			try {
-				const res = await fetch("http://localhost:5000/api/users/cd", {
+				const res = await fetch(apiUrl("/api/users/cd"), {
 					method: "GET",
 					credentials: "include", // Include cookies with request
 					cache: "no-store",

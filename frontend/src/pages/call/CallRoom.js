@@ -17,6 +17,7 @@ import "@livekit/components-styles/prefabs";
 import { FiArrowLeft, FiShield } from "react-icons/fi";
 import useSocket from "../../hooks/useSocket";
 import toast from "react-hot-toast";
+import { apiUrl } from "../../config/api";
 
 const CallRoom = () => {
 	const { roomName } = useParams();
@@ -29,7 +30,7 @@ const CallRoom = () => {
 	useEffect(() => {
 		const createToken = async () => {
 			try {
-				const res = await fetch("http://localhost:5000/api/calls/token", {
+				const res = await fetch(apiUrl("/api/calls/token"), {
 					method: "POST",
 					credentials: "include",
 					headers: { "Content-Type": "application/json" },

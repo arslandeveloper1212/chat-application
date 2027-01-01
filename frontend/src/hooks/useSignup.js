@@ -1,5 +1,6 @@
 import { useState } from "react"
 import toast from 'react-hot-toast';
+import { apiUrl } from "../config/api";
 const useSignup = () => {
  const [loading, setLoading] = useState(false);
  const signup = async({fullName,username,password,confirmPassword,gender,profilePic})=>{
@@ -15,7 +16,7 @@ formData.append("password", password);
 formData.append("confirmPassword", confirmPassword);
 formData.append("gender", gender);
 if (profilePic) formData.append("profilePic", profilePic);
-const res = await fetch("http://localhost:5000/api/auth/signup",{
+const res = await fetch(apiUrl("/api/auth/signup"),{
     method:"POST",
     credentials:"include",
     body: formData

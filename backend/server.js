@@ -10,17 +10,21 @@ import cookieParser from "cookie-parser";
 import http from "http";
 import { initSocket } from "./socket/socket.js";
 import callRoutes from "./routes/call.route.js";
+import path from "path";
+import { fileURLToPath } from "url";
 const app = express();
 
 dotenv.config();
 
 const port = process.env.PORT || 5000; 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendBuildPath = path.resolve(__dirname, "../frontend/build");
 
 const isChatBackendRunning = async () => {
 	try {
 		const controller = new AbortController();
 		const timeout = setTimeout(() => controller.abort(), 1500);
-		const response = await fetch(`http://localhost:${port}/`, {
+		const response = await fetch(`http://localhost:${port}/health`, {
 			signal: controller.signal,
 		});
 		clearTimeout(timeout);
@@ -54,7 +58,7 @@ const corsOptions = {
 };
 app.use(cors(corsOptions))
 
-app.get("/", (req,res)=>{
+app.get("/health", (req,res)=>{
     res.send("working on port...");
 })
 
@@ -63,6 +67,11 @@ app.use("/api/auth", authRoutes);
 app.use("/api/messages" , messageRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/calls", callRoutes);
+
+app.use(express.static(frontendBuildPath));
+app.get("*", (req, res) => {
+	res.sendFile(path.join(frontendBuildPath, "index.html"));
+});
 
 const httpServer = http.createServer(app);
 initSocket(httpServer);
