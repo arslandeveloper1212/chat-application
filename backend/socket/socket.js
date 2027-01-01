@@ -1,4 +1,5 @@
 import { Server } from "socket.io";
+import { getAllowedOrigins } from "../utils/allowedOrigins.js";
 
 let io;
 const userSocketMap = new Map();
@@ -8,11 +9,7 @@ const broadcastOnlineUsers = () => {
 };
 
 export const initSocket = (httpServer) => {
-	const allowedOrigins = new Set([
-		"http://localhost:3000",
-		"http://localhost:3001",
-		...((process.env.CORS_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean)),
-	]);
+	const allowedOrigins = getAllowedOrigins();
 	io = new Server(httpServer, {
 		cors: {
 			origin: (origin, callback) => {

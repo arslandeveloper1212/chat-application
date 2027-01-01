@@ -12,6 +12,7 @@ import { initSocket } from "./socket/socket.js";
 import callRoutes from "./routes/call.route.js";
 import path from "path";
 import { fileURLToPath } from "url";
+import { getAllowedOrigins } from "./utils/allowedOrigins.js";
 const app = express();
 
 dotenv.config();
@@ -44,11 +45,7 @@ await connectToMongoDB();
 
 app.use(express.json());
 app.use(cookieParser());
-const allowedOrigins = new Set([
-	"http://localhost:3000",
-	"http://localhost:3001",
-	...((process.env.CORS_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean)),
-]);
+const allowedOrigins = getAllowedOrigins();
 const corsOptions = {
     origin: (origin, callback) => {
 		if (!origin || allowedOrigins.has(origin)) return callback(null, true);

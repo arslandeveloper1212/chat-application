@@ -2,6 +2,7 @@ import User from "../models/user.model.js";
 import generateTokenAndSetCookie from "../utils/generateToken.js";
 import bcrypt from 'bcryptjs';
 import { v2 as cloudinary } from "cloudinary";
+import { getCookieClearOptions } from "../utils/cookieOptions.js";
 
 const uploadProfilePic = (file) => new Promise((resolve, reject) => {
 	const stream = cloudinary.uploader.upload_stream(
@@ -129,7 +130,7 @@ export const login = async (req, res) => {
 
 export const logout = (req, res) => {
 	try {
-		res.cookie("jwt", "", { maxAge: 0 });
+		res.clearCookie("jwt", getCookieClearOptions());
 		res.status(200).json({ message: "Logged out successfully" });
 	} catch (error) {
 		console.log("Error in logout controller", error.message);
