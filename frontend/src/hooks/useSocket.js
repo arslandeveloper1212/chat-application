@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { useAuthContext } from "../context/AuthContext";
+import { API_BASE_URL } from "../config/api";
 
 const useSocket = () => {
 	const [socket, setSocket] = useState(null);
@@ -8,7 +9,10 @@ const useSocket = () => {
 
 	useEffect(() => {
 		if (!authUser?._id) return;
-		const socketUrl = process.env.NODE_ENV === "production" ? undefined : "http://localhost:5000";
+		const socketUrl =
+			process.env.REACT_APP_SOCKET_URL?.trim() ||
+			API_BASE_URL ||
+			undefined;
 		const connection = io(socketUrl, {
 			query: { userId: authUser._id },
 			withCredentials: true,
