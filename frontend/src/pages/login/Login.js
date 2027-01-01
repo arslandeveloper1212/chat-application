@@ -1,19 +1,28 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useLogin from '../../hooks/useLogin';
 import { FiMessageSquare } from 'react-icons/fi';
+import { FcGoogle } from 'react-icons/fc';
+import toast from 'react-hot-toast';
+import { apiUrl } from '../../config/api';
 
 const Login = () => {
-    const [username , setUsername]= useState("");
+    const [email , setEmail]= useState("");
     const [password, setPassword]= useState("");
 
     const {loading, login} = useLogin();
 
     const handleSubmits = async (e)=>{
         e.preventDefault();
-        console.log(username,password)
-        await login (username,password);
+        await login (email,password);
     }
+
+    useEffect(() => {
+        const error = new URLSearchParams(window.location.search).get("error");
+        if (error === "google_auth_failed") {
+            toast.error("Google login failed. Please try again.");
+        }
+    }, []);
 
     return (
         <div className='min-h-screen flex items-center justify-center p-5'>
@@ -24,10 +33,10 @@ const Login = () => {
                 <form onSubmit={handleSubmits}>
                     <div >
                         <label className='block text-sm text-slate-300 mb-2'>
-                            <span>Username</span>
+                            <span>Email</span>
                         </label>
-                        <input type="text" value={username} placeholder="Enter username" className="surface-input w-full h-12 rounded-xl px-4"
-                        onChange={(e)=>setUsername(e.target.value)} />
+                        <input type="email" value={email} placeholder="Enter email" className="surface-input w-full h-12 rounded-xl px-4"
+                        onChange={(e)=>setEmail(e.target.value)} />
                     </div>
                     <div >
                         <label className='block text-sm text-slate-300 mb-2 mt-4'>
@@ -45,6 +54,9 @@ const Login = () => {
                     <button className='primary-button w-full rounded-xl py-3 mb-6 mt-3' disabled={loading}>
                     {loading ? <span className='loading loading-spinner'></span> : "Login"}
                  </button>
+                    <button type="button" onClick={() => window.location.assign(apiUrl("/api/auth/google"))} className='w-full rounded-xl py-3 mb-6 border border-slate-600 text-white flex items-center justify-center gap-2'>
+                        <FcGoogle className="text-xl"/> Continue with Google
+                    </button>
                 </form>
             </div>
         </div>

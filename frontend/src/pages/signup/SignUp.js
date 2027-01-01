@@ -3,11 +3,13 @@ import GenderCheckBox from './GenderCheckBox'
 import { Link, useNavigate } from 'react-router-dom'
 import useSignup from '../../hooks/useSignup'
 import { FiMessageSquare, FiUpload } from 'react-icons/fi'
+import { FcGoogle } from 'react-icons/fc'
+import { apiUrl } from '../../config/api'
 
 const SignUp = () => {
     const [inputs,setInputs] = useState({
         fullName: "",
-        username: "",
+        email: "",
         password:"",
         confirmPassword:"",
         gender: "",
@@ -58,11 +60,11 @@ const SignUp = () => {
             </div>
                     <div >
                         <label className='block text-sm text-slate-300 mb-2 mt-4'>
-                            <span>Username</span>
+                            <span>Email</span>
                         </label>
-                        <input type="text" placeholder="Choose username" className="surface-input w-full h-11 rounded-xl px-4" 
-                        value={inputs.username}
-                        onChange={(e)=>setInputs({...inputs, username:e.target.value})}
+                        <input type="email" placeholder="Enter email" className="surface-input w-full h-11 rounded-xl px-4" 
+                        value={inputs.email}
+                        onChange={(e)=>setInputs({...inputs, email:e.target.value})}
                         />
                     </div>
                     <div >
@@ -94,6 +96,9 @@ const SignUp = () => {
                     <button type="submit" className='primary-button w-full rounded-xl py-3 mb-6 mt-3' disabled={loading} >
                     {loading ? <span className='loading loading-spinner'></span> : "SignUp" }
                    </button>
+                    <button type="button" onClick={() => window.location.assign(apiUrl("/api/auth/google"))} className='w-full rounded-xl py-3 mb-6 border border-slate-600 text-white flex items-center justify-center gap-2'>
+                        <FcGoogle className="text-xl"/> Continue with Google
+                    </button>
                 </form>
             </div>
         </div>

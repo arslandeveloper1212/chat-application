@@ -7,8 +7,8 @@ const useLogin = () => {
 	const [loading, setLoading] = useState(false);
 	const { setAuthUser } = useAuthContext();
 
-	const login = async (username, password) => {
-		const success = handleInputErrors(username, password);
+	const login = async (email, password) => {
+		const success = handleInputErrors(email, password);
 		if (!success) return;
 		setLoading(true);
 		try {
@@ -16,7 +16,7 @@ const useLogin = () => {
 				method: "POST",
 				credentials: "include",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ username, password }),
+				body: JSON.stringify({ email, password }),
 			});
 
 			const data = await res.json();
@@ -37,9 +37,13 @@ const useLogin = () => {
 };
 export default useLogin;
 
-function handleInputErrors(username, password) {
-	if (!username || !password) {
+function handleInputErrors(email, password) {
+	if (!email || !password) {
 		toast.error("Please fill in all fields");
+		return false;
+	}
+	if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+		toast.error("Please enter a valid email address");
 		return false;
 	}
 
