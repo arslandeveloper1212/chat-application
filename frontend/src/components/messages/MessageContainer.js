@@ -7,11 +7,13 @@ import useConversation from "../../zustand/useConversation";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../../context/AuthContext";
 import { FiArrowLeft } from "react-icons/fi";
+import useSocket from "../../hooks/useSocket";
 const MessageContainer = () => {
 	const selectedConversation = useConversation((s) => s.selectedConversation);
 	const navigate = useNavigate();
 	const { authUser } = useAuthContext();
 	const setSelectedConversation = useConversation((s) => s.setSelectedConversation);
+	const socket = useSocket();
 	const noChatSelected = !selectedConversation;
 	return (
 
