@@ -16,6 +16,15 @@ const messageSchema = new mongoose.Schema(
 			type: String,
 			required: true,
 		},
+		type: {
+			type: String,
+			enum: ["text", "sticker", "voice"],
+			default: "text",
+		},
+		duration: {
+			type: Number,
+			default: 0,
+		},
 		// createdAt, updatedAt
 	},
 	{ timestamps: true }

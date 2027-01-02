@@ -7,22 +7,36 @@ const useSendMessage = () => {
 	const [loading, setLoading] = useState(false);
 	const { selectedConversation, setMessages } = useConversation();
 
-	const sendMessage = async (message) => {
-		if (!message.trim() || !selectedConversation?._id) return;
+	const sendMessage = async (payload) => {
+		if (!selectedConversation?._id) return false;
 		setLoading(true);
 		try {
-			const res = await fetch(apiUrl(`/api/messages/send/${selectedConversation._id}`), {
+			const isVoice = payload?.type === "voice";
+			const options = {
 				method: "POST",
 				credentials: "include",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ message }),
+			};
+			if (isVoice) {
+				const formData = new FormData();
+				formData.append("voice", payload.blob, "voice-message.webm");
+				formData.append("type", "voice");
+				formData.append("duration", String(payload.duration || 0));
+				options.body = formData;
+			} else {
+				options.headers = { "Content-Type": "application/json" };
+				options.body = JSON.stringify(payload);
+			}
+			const res = await fetch(apiUrl(`/api/messages/send/${selectedConversation._id}`), {
+				...options,
 			});
 			const data = await res.json();
 			if (!res.ok) throw new Error(data.error || "Unable to send message");
 			const currentMessages = useConversation.getState().messages;
 			setMessages([...currentMessages, data]);
+			return true;
 		} catch (error) {
 			toast.error(error.message);
+			return false;
 		} finally {
 			setLoading(false);
 		}
