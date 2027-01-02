@@ -18,13 +18,18 @@ const messageSchema = new mongoose.Schema(
 		},
 		type: {
 			type: String,
-			enum: ["text", "sticker", "voice"],
+			enum: ["text", "sticker", "voice", "attachment"],
 			default: "text",
 		},
 		duration: {
 			type: Number,
 			default: 0,
 		},
+		fileName: { type: String, default: "" },
+		fileType: { type: String, default: "" },
+		fileSize: { type: Number, default: 0 },
+		deletedFor: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
+		deletedForEveryone: { type: Boolean, default: false },
 		// createdAt, updatedAt
 	},
 	{ timestamps: true }

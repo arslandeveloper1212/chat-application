@@ -39,6 +39,15 @@ const uploadVoice = (file) => new Promise((resolve, reject) => {
 	stream.end(file.data);
 });
 
+const uploadAttachment = (file) => new Promise((resolve, reject) => {
+	configureCloudinary();
+	const stream = cloudinary.uploader.upload_stream(
+		{ folder: "chat-app/attachments", resource_type: "auto" },
+		(error, result) => error ? reject(error) : resolve(result.secure_url)
+	);
+	stream.end(file.data);
+});
+
 // export const sendMessage = async (req, res) => {
 // 	try {
 // 		const { message } = req.body;
@@ -93,6 +102,7 @@ export const sendMessage = async (req, res) => {
 		const { id: receiverId } = req.params;
 		const senderId = req.user._id;
 		const voiceFile = req.files?.voice;
+		const attachmentFile = req.files?.attachment;
 		let savedMessage = message;
 		let messageType = type;
 
@@ -102,6 +112,9 @@ export const sendMessage = async (req, res) => {
 			}
 			savedMessage = await uploadVoice(voiceFile);
 			messageType = "voice";
+		} else if (attachmentFile) {
+			savedMessage = await uploadAttachment(attachmentFile);
+			messageType = "attachment";
 		} else {
 			if (!["text", "sticker"].includes(messageType)) {
 				return res.status(400).json({ error: "Unsupported message type" });
@@ -128,6 +141,13 @@ export const sendMessage = async (req, res) => {
 			message: savedMessage,
 			type: messageType,
 			duration: messageType === "voice" ? Math.max(0, Number(duration) || 0) : 0,
+			fileName: messageType === "voice"
+				? String(req.body.fileName || "voice-message.webm")
+				: messageType === "attachment"
+					? String(req.body.fileName || attachmentFile?.name || "attachment")
+					: "",
+			fileType: messageType === "attachment" ? String(req.body.fileType || attachmentFile?.mimetype || "application/octet-stream") : "",
+			fileSize: messageType === "attachment" ? Math.max(0, Number(req.body.fileSize) || 0) : 0,
 		});
 
 		if (newMessage) {
@@ -156,7 +176,7 @@ export const sendMessage = async (req, res) => {
 export const downloadVoiceMessage = async (req, res) => {
 	try {
 		const message = await Message.findById(req.params.id);
-		if (!message || message.type !== "voice") {
+		if (!message || !["voice", "attachment"].includes(message.type)) {
 			return res.status(404).json({ error: "Voice message not found" });
 		}
 		const userId = String(req.user._id);
@@ -166,15 +186,58 @@ export const downloadVoiceMessage = async (req, res) => {
 		const response = await fetch(message.message);
 		if (!response.ok) throw new Error("Unable to download voice recording");
 		const buffer = Buffer.from(await response.arrayBuffer());
+		const safeName = (message.fileName || `voice-message-${message._id}.webm`)
+			.replace(/[^\w.-]+/g, "-")
+			.replace(/^-+|-+$/g, "") || `voice-message-${message._id}.webm`;
 		res.set({
-			"Content-Type": response.headers.get("content-type") || "audio/webm",
-			"Content-Disposition": `attachment; filename="voice-message-${message._id}.webm"`,
+			"Content-Type": response.headers.get("content-type") || "application/octet-stream",
+			"Content-Disposition": `attachment; filename="${safeName}"`,
 			"Content-Length": buffer.length,
 		});
 		res.send(buffer);
 	} catch (error) {
 		console.log("Error in downloadVoiceMessage controller: ", error.message);
 		res.status(500).json({ error: "Unable to download voice message" });
+	}
+};
+
+export const deleteMessage = async (req, res) => {
+	try {
+		const { mode } = req.body;
+		const message = await Message.findById(req.params.id);
+		if (!message) return res.status(404).json({ error: "Message not found" });
+		const userId = String(req.user._id);
+		const isParticipant = String(message.senderId) === userId || String(message.receiverId) === userId;
+		if (!isParticipant) return res.status(403).json({ error: "Not authorized to delete this message" });
+		if (mode === "deleteForMe") {
+			if (!message.deletedFor.some((id) => String(id) === userId)) message.deletedFor.push(req.user._id);
+			await message.save();
+			return res.status(200).json({ messageId: message._id, mode });
+		}
+		if (mode === "deleteForEveryone") {
+			if (String(message.senderId) !== userId) return res.status(403).json({ error: "Only the sender can delete for everyone" });
+			message.deletedForEveryone = true;
+			message.message = "";
+			message.type = "text";
+			message.fileName = "";
+			message.fileType = "";
+			message.fileSize = 0;
+			message.duration = 0;
+			await message.save();
+			const updatedMessage = message.toObject();
+			const socketIds = [
+				...getReceiverSocketIds(message.senderId),
+				...getReceiverSocketIds(message.receiverId),
+			];
+			[...new Set(socketIds)].forEach((socketId) => {
+				getIO().to(socketId).emit("deletedMessage", { messageId: message._id, updatedMessage });
+			});
+			return res.status(200).json({ messageId: message._id, mode, updatedMessage });
+		}
+		return res.status(400).json({ error: "Invalid delete mode" });
+	} catch (error) {
+		console.log("Error in deleteMessage controller: ", error.message);
+		res.status(500).json({ error: "Unable to delete message" });
 	}
 };
 
@@ -189,7 +252,10 @@ export const getMessages = async (req, res) => {
 
 		if (!conversation) return res.status(200).json([]);
 
-		const messages = conversation.messages;
+		const userId = String(senderId);
+		const messages = conversation.messages.filter((message) =>
+			!message.deletedFor?.some((id) => String(id) === userId)
+		);
 
 		res.status(200).json(messages);
 	} catch (error) {

@@ -40,8 +40,18 @@ const useGetMessages = () => {
 				setMessages([...currentMessages, message]);
 			}
 		};
+		const handleDeletedMessage = ({ messageId, updatedMessage }) => {
+			const currentMessages = useConversation.getState().messages;
+			if (updatedMessage) {
+				setMessages(currentMessages.map((item) => item._id === messageId ? updatedMessage : item));
+			}
+		};
 		socket.on("newMessage", handleMessage);
-		return () => socket.off("newMessage", handleMessage);
+		socket.on("deletedMessage", handleDeletedMessage);
+		return () => {
+			socket.off("newMessage", handleMessage);
+			socket.off("deletedMessage", handleDeletedMessage);
+		};
 	}, [socket, selectedConversation?._id, setMessages]);
 
 	return { loading, messages };

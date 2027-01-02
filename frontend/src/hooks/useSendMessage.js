@@ -12,15 +12,26 @@ const useSendMessage = () => {
 		setLoading(true);
 		try {
 			const isVoice = payload?.type === "voice";
+			const isAttachment = payload?.type === "attachment";
 			const options = {
 				method: "POST",
 				credentials: "include",
 			};
 			if (isVoice) {
 				const formData = new FormData();
-				formData.append("voice", payload.blob, "voice-message.webm");
+				const extension = payload.blob.type.includes("mp4") ? "m4a" : "webm";
+				formData.append("voice", payload.blob, `voice-message.${extension}`);
 				formData.append("type", "voice");
 				formData.append("duration", String(payload.duration || 0));
+				formData.append("fileName", `voice-message.${extension}`);
+				options.body = formData;
+			} else if (isAttachment) {
+				const formData = new FormData();
+				formData.append("attachment", payload.file);
+				formData.append("type", "attachment");
+				formData.append("fileName", payload.file.name);
+				formData.append("fileType", payload.file.type || "application/octet-stream");
+				formData.append("fileSize", String(payload.file.size));
 				options.body = formData;
 			} else {
 				options.headers = { "Content-Type": "application/json" };

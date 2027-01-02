@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { BsSend } from "react-icons/bs";
-import { FiMic, FiSquare, FiX, FiSmile } from "react-icons/fi";
+import { FiMic, FiSquare, FiX, FiSmile, FiPaperclip } from "react-icons/fi";
 import useSendMessage from "../../hooks/useSendMessage";
 import toast from "react-hot-toast";
 
@@ -29,6 +29,7 @@ const MessageInput = () => {
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
   const elapsedRef = useRef(0);
+  const fileInputRef = useRef(null);
 
   useEffect(() => () => {
     clearInterval(timerRef.current);
@@ -121,6 +122,17 @@ const MessageInput = () => {
     await sendMessage({ type: "sticker", message: sticker });
   };
 
+  const sendAttachment = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error("Attachments must be 25 MB or smaller");
+      return;
+    }
+    await sendMessage({ type: "attachment", file });
+  };
+
   return (
     <div className="flex-shrink-0 p-3 sm:p-4 border-t border-slate-700/60 bg-slate-950/25">
       {recording ? (
@@ -156,6 +168,8 @@ const MessageInput = () => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
+            <input ref={fileInputRef} type="file" className="hidden" onChange={sendAttachment} />
+            <button type="button" onClick={() => fileInputRef.current?.click()} disabled={loading} className="icon-button w-10 h-10 text-sky-400" title="Attach any file"><FiPaperclip className="text-xl" /></button>
             <button type="button" onClick={startRecording} disabled={loading} className="icon-button w-10 h-10 text-sky-400" title="Record voice message"><FiMic className="text-xl" /></button>
             <button disabled={loading || !message.trim()} type="submit" className="w-10 h-10 rounded-lg primary-button flex items-center justify-center disabled:opacity-40" title="Send message">
               <BsSend className="text-sm" />
