@@ -18,6 +18,10 @@ body {
 button, input { font: inherit; }
 button { cursor: pointer; }
 .app-shell { min-height: 100vh; width: 100%; }
+.auth-page { min-height: 100vh; min-height: 100dvh; }
+.home-page { min-height: 100vh; min-height: 100dvh; }
+.home-page .glass-panel { height: calc(100vh - 16px); height: calc(100dvh - 16px); }
+.mobile-back-button { display: none; }
 .glass-panel {
 	background: rgba(15, 23, 42, .82);
 	border: 1px solid rgba(148, 163, 184, .16);
@@ -66,6 +70,7 @@ button { cursor: pointer; }
 		radial-gradient(circle at 50% 15%, rgba(37, 99, 235, .14), transparent 35%),
 		#050914;
 }
+.call-room { height: 100vh; height: 100dvh; }
 .custom-video-conference {
 	display: flex;
 	flex-direction: column;
@@ -215,6 +220,8 @@ button { cursor: pointer; }
 	.call-room .lk-control-bar {
 		gap: 5px;
 		padding: 10px 6px;
+		flex-wrap: wrap;
+		justify-content: center;
 	}
 	.call-room .lk-button,
 	.call-room .lk-chat-toggle,
@@ -223,6 +230,32 @@ button { cursor: pointer; }
 		min-height: 40px;
 		padding: 8px;
 	}
+}
+@media (max-width: 767px) {
+	.home-page { padding: 0; }
+	.home-page .glass-panel {
+		height: 100vh;
+		height: 100dvh;
+		border-radius: 0;
+		border-left: 0;
+		border-right: 0;
+	}
+	.home-sidebar { width: 100%; }
+	.home-chat { display: none; }
+	.mobile-chat-active .home-sidebar { display: none; }
+	.mobile-chat-active .home-chat { display: flex; }
+	.mobile-back-button { display: inline-flex; }
+	.call-back-text { display: none; }
+	.call-status-text { display: none; }
+}
+@media (min-width: 768px) {
+	.home-page .glass-panel { height: calc(100vh - 40px); height: calc(100dvh - 40px); }
+}
+@media (min-width: 1024px) {
+	.home-page .glass-panel { height: calc(100vh - 56px); height: calc(100dvh - 56px); }
+}
+@media (min-width: 768px) {
+	.home-sidebar { width: 350px; }
 }
 
 /* dark mode looking scrollbar */

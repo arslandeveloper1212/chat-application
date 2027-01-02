@@ -42,14 +42,14 @@ const CallRoom = () => {
 		createToken();
 	}, [roomName]);
 
-	if (error) return <div className="min-h-screen flex items-center justify-center p-5"><div className="glass-panel p-8 rounded-3xl text-center max-w-md"><p className="text-red-400 font-semibold mb-3">Unable to join call</p><p className="text-slate-300 mb-5">{error}</p><button className="primary-button px-5 py-2 rounded-xl" onClick={() => navigate("/")}>Back to chat</button></div></div>;
-	if (!token) return <div className="min-h-screen flex items-center justify-center"><div className="text-center"><span className="loading loading-spinner loading-lg text-sky-400"></span><p className="text-white mt-4 font-semibold">Preparing secure call...</p><p className="text-slate-500 text-sm mt-1">Connecting to LiveKit</p></div></div>;
+	if (error) return <div className="auth-page min-h-screen flex items-center justify-center p-3 sm:p-5"><div className="glass-panel p-5 sm:p-8 rounded-3xl text-center max-w-md"><p className="text-red-400 font-semibold mb-3">Unable to join call</p><p className="text-slate-300 mb-5">{error}</p><button className="primary-button px-5 py-2 rounded-xl" onClick={() => navigate("/")}>Back to chat</button></div></div>;
+	if (!token) return <div className="auth-page min-h-screen flex items-center justify-center p-3"><div className="text-center"><span className="loading loading-spinner loading-lg text-sky-400"></span><p className="text-white mt-4 font-semibold">Preparing secure call...</p><p className="text-slate-500 text-sm mt-1">Connecting to LiveKit</p></div></div>;
 
 	return (
-		<div className="call-room h-screen bg-slate-950 relative">
+		<div className="call-room bg-slate-950 relative">
 			<div className="absolute z-50 top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
-				<button onClick={() => navigate("/")} className="pointer-events-auto glass-panel px-3 py-2 rounded-xl text-white flex items-center gap-2"><FiArrowLeft/> Back to chat</button>
-				<div className="glass-panel px-3 py-2 rounded-xl text-xs text-slate-300 flex items-center gap-2"><FiShield className="text-emerald-400"/> Secure LiveKit room</div>
+				<button onClick={() => navigate("/")} className="pointer-events-auto glass-panel px-3 py-2 rounded-xl text-white flex items-center gap-2"><FiArrowLeft/> <span className="call-back-text">Back to chat</span></button>
+				<div className="glass-panel px-3 py-2 rounded-xl text-xs text-slate-300 flex items-center gap-2"><FiShield className="text-emerald-400"/> <span className="call-status-text">Secure LiveKit room</span></div>
 			</div>
 			{mediaError && <div className="absolute z-50 top-20 left-1/2 -translate-x-1/2 glass-panel px-4 py-2 rounded-xl text-sm text-amber-300">{mediaError}</div>}
 			<LiveKitRoom
