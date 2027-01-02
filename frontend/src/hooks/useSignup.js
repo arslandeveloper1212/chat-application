@@ -1,21 +1,22 @@
 import { useState } from "react"
 import toast from 'react-hot-toast';
+import { apiUrl } from "../config/api";
 const useSignup = () => {
  const [loading, setLoading] = useState(false);
- const signup = async({fullName,username,password,confirmPassword,gender,profilePic})=>{
-const success = handleInputErrors({fullName,username,password,confirmPassword,gender})
+ const signup = async({fullName,email,password,confirmPassword,gender,profilePic})=>{
+const success = handleInputErrors({fullName,email,password,confirmPassword,gender})
  if(!success) return false;
 
     setLoading(true);
 try{
 const formData = new FormData();
 formData.append("fullName", fullName);
-formData.append("username", username);
+formData.append("email", email);
 formData.append("password", password);
 formData.append("confirmPassword", confirmPassword);
 formData.append("gender", gender);
 if (profilePic) formData.append("profilePic", profilePic);
-const res = await fetch("http://localhost:5000/api/auth/signup",{
+const res = await fetch(apiUrl("/api/auth/signup"),{
     method:"POST",
     credentials:"include",
     body: formData
@@ -41,9 +42,13 @@ const res = await fetch("http://localhost:5000/api/auth/signup",{
 export default useSignup
 
 
-function handleInputErrors({fullName,username,password,confirmPassword,gender}){
-if(!fullName || !username || !password || !confirmPassword || !gender){
+function handleInputErrors({fullName,email,password,confirmPassword,gender}){
+if(!fullName || !email || !password || !confirmPassword || !gender){
     toast.error('Please fill in all fields')
+    return false
+}
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    toast.error('Please enter a valid email address')
     return false
 }
 if(password.length < 6){

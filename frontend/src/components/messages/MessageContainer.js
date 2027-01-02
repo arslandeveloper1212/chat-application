@@ -25,6 +25,12 @@ const MessageContainer = () => {
 						</div>
 						<button onClick={() => {
 							const roomName = `dm-${[authUser._id, selectedConversation._id].sort().join("-")}`;
+							socket?.emit("call:invite", {
+								receiverId: selectedConversation._id,
+								roomName,
+								callerName: authUser.fullName,
+								callerPic: authUser.profilePic,
+							});
 							navigate(`/call/${roomName}`);
 						}} className="primary-button px-4 py-2 rounded-xl flex items-center gap-2"><FiVideo /> Video call</button>
 					</div>

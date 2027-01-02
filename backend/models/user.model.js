@@ -11,6 +11,11 @@ const userSchema = new mongoose.Schema(
 			required: true,
 			unique: true,
 		},
+		email: {
+			type: String,
+			unique: true,
+			sparse: true,
+		},
 		password: {
 			type: String,
 			required: true,
@@ -19,11 +24,22 @@ const userSchema = new mongoose.Schema(
 		gender: {
 			type: String,
 			required: true,
-			enum: ["male", "female"],
+			enum: ["male", "female", "other"],
+			default: "other",
 		},
 		profilePic: {
 			type: String,
 			default: "",
+		},
+		authProvider: {
+			type: String,
+			enum: ["local", "google"],
+			default: "local",
+		},
+		googleId: {
+			type: String,
+			unique: true,
+			sparse: true,
 		},
 		// createdAt, updatedAt => Member since <createdAt>
 	},

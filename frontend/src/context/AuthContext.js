@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { apiUrl } from "../config/api";
 
 
 export const AuthContext = createContext();
@@ -12,7 +13,7 @@ export const AuthContextProvider = ({children})=>{
     useEffect(() => {
         const syncCurrentUser = async () => {
             try {
-                const res = await fetch("http://localhost:5000/api/auth/me", {
+                const res = await fetch(apiUrl("/api/auth/me"), {
                     credentials: "include",
                 });
                 if (res.status === 401 || res.status === 404) {

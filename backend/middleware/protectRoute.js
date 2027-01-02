@@ -5,7 +5,6 @@ dotenv.config();
 const protectRoute = async (req, res, next) => {
     try {
         const token = req.cookies.jwt; // or req.headers.authorization
-		console.log(token + " " + "token get")
         if (!token) {
             return res.status(401).json({ error: "Unauthorized - No Token Provided" });
         }

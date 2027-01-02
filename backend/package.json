@@ -1,17 +1,16 @@
 {
-  "name": "backend",
+  "name": "chat-application",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Chat Application Backend",
+  "main": "backend/server.js",
   "scripts": {
-    "server": "node server.js"
+    "start": "npm run server --prefix backend",
+    "server": "npm run server --prefix backend"
   },
   "type": "module",
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "bcryptjs": "^2.4.3",
+    "chat-application": "file:..",
     "cloudinary": "^2.12.1",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",

@@ -1,21 +1,22 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useAuthContext } from "../context/AuthContext";
+import { apiUrl } from "../config/api";
 
 const useLogin = () => {
 	const [loading, setLoading] = useState(false);
 	const { setAuthUser } = useAuthContext();
 
-	const login = async (username, password) => {
-		const success = handleInputErrors(username, password);
+	const login = async (email, password) => {
+		const success = handleInputErrors(email, password);
 		if (!success) return;
 		setLoading(true);
 		try {
-			const res = await fetch("http://localhost:5000/api/auth/login", {
+			const res = await fetch(apiUrl("/api/auth/login"), {
 				method: "POST",
 				credentials: "include",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ username, password }),
+				body: JSON.stringify({ email, password }),
 			});
 
 			const data = await res.json();
@@ -36,9 +37,13 @@ const useLogin = () => {
 };
 export default useLogin;
 
-function handleInputErrors(username, password) {
-	if (!username || !password) {
+function handleInputErrors(email, password) {
+	if (!email || !password) {
 		toast.error("Please fill in all fields");
+		return false;
+	}
+	if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+		toast.error("Please enter a valid email address");
 		return false;
 	}
 

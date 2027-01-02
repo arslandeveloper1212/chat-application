@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../../context/AuthContext";
 import { FiArrowLeft, FiSave, FiUser } from "react-icons/fi";
+import { apiUrl } from "../../config/api";
 
 const Profile = () => {
 	const { authUser, setAuthUser } = useAuthContext();
@@ -14,7 +15,7 @@ const Profile = () => {
 	const save = async (e) => {
 		e.preventDefault();
 		try {
-			const res = await fetch("http://localhost:5000/api/auth/profile", {
+			const res = await fetch(apiUrl("/api/auth/profile"), {
 				method: "PATCH",
 				credentials: "include",
 				headers: { "Content-Type": "application/json" },

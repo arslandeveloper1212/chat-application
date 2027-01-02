@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import useConversation from "../zustand/useConversation";
 import useSocket from "./useSocket";
+import { apiUrl } from "../config/api";
 
 const useGetMessages = () => {
 	const [loading, setLoading] = useState(false);
@@ -13,7 +14,7 @@ const useGetMessages = () => {
 		const getMessages = async () => {
 			setLoading(true);
 			try {
-				const res = await fetch(`http://localhost:5000/api/messages/${selectedConversation._id}`, {
+				const res = await fetch(apiUrl(`/api/messages/${selectedConversation._id}`), {
 					credentials: "include",
 				});
 				const data = await res.json();
