@@ -36,8 +36,8 @@ const SignUp = () => {
     }
 
     return (
-        <div className='min-h-screen flex items-center justify-center p-5 py-10'>
-            <div className='glass-panel w-full max-w-lg rounded-3xl p-7 sm:p-9'>
+        <div className='auth-page min-h-screen flex items-center justify-center p-3 sm:p-5 py-6 sm:py-10'>
+            <div className='glass-panel w-full max-w-lg rounded-3xl p-5 sm:p-9'>
             <div className='brand-mark w-12 h-12 rounded-xl flex items-center justify-center text-white mb-4'><FiMessageSquare className="text-xl"/></div>
             <h1 className='text-3xl font-bold text-white'>Create your account</h1>
             <p className='text-sm text-slate-400 mt-2 mb-6'>Start chatting and calling securely.</p>

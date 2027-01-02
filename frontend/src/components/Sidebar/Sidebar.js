@@ -9,7 +9,7 @@ const Sidebar = () => {
   const navigate = useNavigate();
   const { authUser } = useAuthContext();
   return (
-    <div className='h-full w-[310px] sm:w-[350px] shrink-0'>
+    <div className='home-sidebar h-full w-full sm:w-[350px] shrink-0'>
     <div className='border-r border-slate-700/70 p-4 flex flex-col h-full min-h-0 bg-slate-950/45'>
       <div className='flex items-center gap-3 mb-5 flex-shrink-0'>
         <div className='brand-mark w-10 h-10 rounded-xl flex items-center justify-center text-white'><FiMessageSquare /></div>

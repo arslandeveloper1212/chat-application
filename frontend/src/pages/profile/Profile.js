@@ -31,8 +31,8 @@ const Profile = () => {
 	};
 
 	return (
-		<div className="min-h-screen flex items-center justify-center p-5">
-		<div className="glass-panel p-7 sm:p-9 rounded-3xl text-white w-full max-w-lg">
+		<div className="auth-page min-h-screen flex items-center justify-center p-3 sm:p-5">
+		<div className="glass-panel p-5 sm:p-9 rounded-3xl text-white w-full max-w-lg">
 			<button onClick={() => navigate("/")} className="icon-button px-3 py-2 mb-5 gap-2 text-sm"><FiArrowLeft/> Back to chat</button>
 			<div className="brand-mark w-14 h-14 rounded-2xl flex items-center justify-center mb-5"><FiUser className="text-2xl"/></div>
 			<h1 className="text-3xl font-bold mb-2">Profile settings</h1>

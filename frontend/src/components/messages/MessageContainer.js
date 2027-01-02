@@ -6,18 +6,23 @@ import { FiVideo, FiShield } from "react-icons/fi";
 import useConversation from "../../zustand/useConversation";
 import { useNavigate } from "react-router-dom";
 import { useAuthContext } from "../../context/AuthContext";
+import { FiArrowLeft } from "react-icons/fi";
 const MessageContainer = () => {
 	const selectedConversation = useConversation((s) => s.selectedConversation);
 	const navigate = useNavigate();
 	const { authUser } = useAuthContext();
+	const setSelectedConversation = useConversation((s) => s.setSelectedConversation);
 	const noChatSelected = !selectedConversation;
 	return (
 
-		<div className='flex flex-col flex-1 min-w-0 min-h-0 h-full bg-slate-900/25'>
+		<div className='home-chat flex flex-col flex-1 min-w-0 min-h-0 h-full bg-slate-900/25'>
 			{noChatSelected ? (<NoChatSelected fullName={authUser?.fullName} />) : (
 				<div className='flex flex-col flex-1 min-h-0 h-full'>
-					<div className='h-[74px] px-5 border-b border-slate-700/70 flex items-center justify-between bg-slate-950/35'>
-						<div><p className='text-xs text-sky-400 font-semibold uppercase tracking-wider'>Conversation</p><p className='text-white font-bold'>{selectedConversation.fullName}</p></div>
+					<div className='h-[74px] px-3 sm:px-5 border-b border-slate-700/70 flex items-center justify-between bg-slate-950/35'>
+						<div className="flex items-center gap-2 min-w-0">
+							<button onClick={() => setSelectedConversation(null)} className="mobile-back-button icon-button w-10 h-10 shrink-0" title="Back to conversations"><FiArrowLeft /></button>
+							<div className="min-w-0"><p className='text-xs text-sky-400 font-semibold uppercase tracking-wider'>Conversation</p><p className='text-white font-bold truncate'>{selectedConversation.fullName}</p></div>
+						</div>
 						<button onClick={() => {
 							const roomName = `dm-${[authUser._id, selectedConversation._id].sort().join("-")}`;
 							navigate(`/call/${roomName}`);
