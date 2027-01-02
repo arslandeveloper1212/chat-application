@@ -4,11 +4,59 @@ import { FiMic, FiSquare, FiX, FiSmile, FiPaperclip } from "react-icons/fi";
 import useSendMessage from "../../hooks/useSendMessage";
 import toast from "react-hot-toast";
 
-const stickers = [
-  ["😀", "Smile"], ["😂", "Laugh"], ["😍", "Love"], ["🥳", "Celebrate"],
-  ["👍", "Like"], ["👏", "Applause"], ["🔥", "Fire"], ["🎉", "Party"],
-  ["❤️", "Heart"], ["🤝", "Handshake"], ["😎", "Cool"], ["🙏", "Thanks"],
-];
+const stickerGroups = {
+  Popular: [
+    ["😀", "Smile"], ["😂", "Laugh"], ["😍", "Love"], ["🥰", "Adore"], ["🥳", "Celebrate"],
+    ["👍", "Like"], ["👏", "Applause"], ["🔥", "Fire"], ["🎉", "Party"], ["❤️", "Heart"],
+    ["🙏", "Thanks"], ["🤝", "Handshake"], ["😎", "Cool"], ["😉", "Wink"], ["🤗", "Hug"],
+    ["😊", "Happy"], ["😭", "Cry"], ["😡", "Angry"], ["😴", "Sleepy"], ["🤔", "Think"],
+  ],
+  Happy: [
+    ["😀", "Grin"], ["😃", "Big smile"], ["😄", "Happy"], ["😁", "Beaming"], ["😆", "Laughing"],
+    ["🤣", "Rolling laugh"], ["😊", "Blush"], ["😇", "Innocent"], ["🥰", "Love eyes"], ["☺️", "Content"],
+    ["😌", "Relieved"], ["😋", "Yummy"], ["🤩", "Excited"], ["🥳", "Party"], ["😎", "Cool"],
+    ["🤠", "Cowboy"], ["😏", "Smirk"], ["😉", "Wink"], ["🤭", "Oops"], ["😜", "Playful"],
+  ],
+  Love: [
+    ["❤️", "Red heart"], ["🧡", "Orange heart"], ["💛", "Yellow heart"], ["💚", "Green heart"],
+    ["💙", "Blue heart"], ["💜", "Purple heart"], ["🖤", "Black heart"], ["🤍", "White heart"],
+    ["💕", "Two hearts"], ["💞", "Revolving hearts"], ["💓", "Beating heart"], ["💗", "Growing heart"],
+    ["💖", "Sparkling heart"], ["💘", "Cupid heart"], ["💋", "Kiss"], ["😘", "Kiss face"],
+    ["😍", "Heart eyes"], ["🥰", "Adore"], ["😚", "Kiss closed eyes"], ["🌹", "Rose"],
+  ],
+  Reactions: [
+    ["🤔", "Thinking"], ["😮", "Surprised"], ["😲", "Astonished"], ["😱", "Scared"], ["😳", "Flushed"],
+    ["😬", "Awkward"], ["🙄", "Eye roll"], ["😑", "Blank"], ["😐", "Neutral"], ["🤨", "Suspicious"],
+    ["😡", "Angry"], ["🤬", "Rage"], ["😤", "Frustrated"], ["😢", "Sad"], ["😭", "Crying"],
+    ["😴", "Sleepy"], ["🥱", "Yawn"], ["🤒", "Sick"], ["🤮", "Sick face"], ["🤯", "Mind blown"],
+  ],
+  Hands: [
+    ["👍", "Thumbs up"], ["👎", "Thumbs down"], ["👏", "Clap"], ["🙌", "Raise hands"], ["🤝", "Handshake"],
+    ["🙏", "Pray"], ["✌️", "Peace"], ["🤞", "Fingers crossed"], ["🤟", "Love you"], ["👌", "Okay"],
+    ["👋", "Wave"], ["🤙", "Call me"], ["💪", "Strong"], ["👊", "Fist bump"], ["✊", "Raised fist"],
+    ["🫶", "Heart hands"], ["🫡", "Salute"], ["👆", "Point up"], ["👉", "Point right"], ["☝️", "One up"],
+  ],
+  Celebration: [
+    ["🎉", "Party"], ["🥳", "Celebrate"], ["🎊", "Confetti"], ["🎂", "Birthday cake"], ["🍰", "Cake"],
+    ["🎁", "Gift"], ["🎈", "Balloon"], ["✨", "Sparkles"], ["🌟", "Star"], ["🔥", "Fire"],
+    ["🏆", "Trophy"], ["🥇", "Gold medal"], ["🎯", "Target"], ["💯", "Perfect"], ["✅", "Done"],
+    ["👏", "Applause"], ["🙌", "Celebrate hands"], ["🍾", "Champagne"], ["🥂", "Cheers"], ["🎄", "Christmas"],
+  ],
+  Animals: [
+    ["🐶", "Dog"], ["🐱", "Cat"], ["🐭", "Mouse"], ["🐹", "Hamster"], ["🐰", "Rabbit"],
+    ["🦊", "Fox"], ["🐻", "Bear"], ["🐼", "Panda"], ["🐨", "Koala"], ["🐯", "Tiger"],
+    ["🦁", "Lion"], ["🐮", "Cow"], ["🐷", "Pig"], ["🐸", "Frog"], ["🐵", "Monkey"],
+    ["🐔", "Chicken"], ["🐧", "Penguin"], ["🦋", "Butterfly"], ["🐝", "Bee"], ["🦄", "Unicorn"],
+  ],
+  Food: [
+    ["🍕", "Pizza"], ["🍔", "Burger"], ["🍟", "Fries"], ["🌭", "Hot dog"], ["🍿", "Popcorn"],
+    ["🍩", "Donut"], ["🍪", "Cookie"], ["🍫", "Chocolate"], ["🍦", "Ice cream"], ["🍨", "Sundae"],
+    ["🥤", "Drink"], ["☕", "Coffee"], ["🍵", "Tea"], ["🥛", "Milk"], ["🍺", "Beer"],
+    ["🍷", "Wine"], ["🥂", "Cheers"], ["🍎", "Apple"], ["🍓", "Strawberry"], ["🍉", "Watermelon"],
+  ],
+};
+
+const allStickers = Object.values(stickerGroups).flat();
 
 const formatTime = (seconds) => {
   const mins = Math.floor(seconds / 60);
@@ -19,6 +67,8 @@ const formatTime = (seconds) => {
 const MessageInput = () => {
   const [message, setMessage] = useState("");
   const [stickerOpen, setStickerOpen] = useState(false);
+  const [stickerCategory, setStickerCategory] = useState("Popular");
+  const [stickerSearch, setStickerSearch] = useState("");
   const [recording, setRecording] = useState(false);
   const [recordedBlob, setRecordedBlob] = useState(null);
   const [recordedUrl, setRecordedUrl] = useState("");
@@ -30,6 +80,15 @@ const MessageInput = () => {
   const timerRef = useRef(null);
   const elapsedRef = useRef(0);
   const fileInputRef = useRef(null);
+
+  const stickerSource = stickerSearch.trim()
+    ? allStickers
+    : stickerCategory === "All"
+      ? allStickers
+      : stickerGroups[stickerCategory] || allStickers;
+  const filteredStickers = stickerSource.filter(([, label]) =>
+    label.toLowerCase().includes(stickerSearch.trim().toLowerCase())
+  );
 
   useEffect(() => () => {
     clearInterval(timerRef.current);
@@ -154,10 +213,36 @@ const MessageInput = () => {
             <div className="relative">
               <button type="button" onClick={() => setStickerOpen((open) => !open)} className="icon-button w-10 h-10 text-sky-400" title="Choose sticker"><FiSmile className="text-xl" /></button>
               {stickerOpen && (
-                <div className="absolute bottom-12 left-0 z-50 w-[280px] max-w-[calc(100vw-24px)] glass-panel rounded-2xl p-3 grid grid-cols-4 gap-2">
-                  {stickers.map(([sticker, label]) => (
-                    <button type="button" key={label} onClick={() => sendSticker(sticker)} className="h-14 rounded-xl hover:bg-slate-700/70 text-3xl" title={label}>{sticker}</button>
-                  ))}
+                <div className="fixed bottom-[74px] left-3 right-3 z-50 max-h-[58vh] glass-panel rounded-2xl p-3 flex flex-col sm:absolute sm:bottom-12 sm:left-0 sm:right-auto sm:w-[360px] sm:max-h-[470px]">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-semibold text-white">Stickers</p>
+                    <button type="button" onClick={() => setStickerOpen(false)} className="icon-button w-8 h-8" title="Close stickers"><FiX /></button>
+                  </div>
+                  <input
+                    type="search"
+                    value={stickerSearch}
+                    onChange={(event) => setStickerSearch(event.target.value)}
+                    placeholder="Search stickers"
+                    className="surface-input rounded-xl px-3 py-2 text-sm mb-2"
+                  />
+                  <div className="flex gap-1 overflow-x-auto pb-2 mb-1">
+                    {["All", ...Object.keys(stickerGroups)].map((category) => (
+                      <button
+                        type="button"
+                        key={category}
+                        onClick={() => setStickerCategory(category)}
+                        className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold ${stickerCategory === category ? "primary-button" : "bg-slate-800/70 text-slate-300"}`}
+                      >
+                        {category}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="overflow-y-auto grid grid-cols-4 sm:grid-cols-5 gap-2 p-1">
+                    {filteredStickers.map(([sticker, label], index) => (
+                      <button type="button" key={`${label}-${index}`} onClick={() => sendSticker(sticker)} className="h-14 sm:h-16 rounded-xl hover:bg-slate-700/70 active:bg-slate-700 text-3xl sm:text-4xl" title={label}>{sticker}</button>
+                    ))}
+                    {!filteredStickers.length && <p className="col-span-full text-center text-sm text-slate-400 py-8">No stickers found</p>}
+                  </div>
                 </div>
               )}
             </div>
